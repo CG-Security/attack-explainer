@@ -12,4 +12,6 @@ In this repository: **Settings > Pages > Build and deployment > Source: GitHub A
 
 The site rebuilds itself. To remove a report, delete its file from `reports`.
 
-Icons: Lucide, ISC License.
+## License
+
+[MIT](LICENSE). The icons are from Lucide and have [their own license](THIRD-PARTY-NOTICES.txt).
