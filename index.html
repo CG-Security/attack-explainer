@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Attack explainer</title>
+<meta name="description" content="Security vulnerabilities and incidents explained in plain English, with attack diagrams and CVSS scores.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0a0a0a);--ink:light-dark(#0a0a0a,#e9f7ef);--mute:light-dark(#4d4d4d,#a9b8b0);--line:light-dark(#d6d6d6,#2f3632);--field:light-dark(#b8f5d0,#11281c);--fink:light-dark(#0a0a0a,#b8f5d0);--node:light-dark(#fff,#0a0a0a);--zone:light-dark(#a0e6bd,#1a3a29);--err:light-dark(#a3140f,#ffaca3)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}.in{max-width:1240px;margin:auto}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;font-weight:700;line-height:1.1;margin:0;text-wrap:balance;overflow-wrap:anywhere}
+h2{font-size:clamp(26px,3vw,36px);margin-bottom:22px}h3{font-size:19px;line-height:1.25}p{margin:0 0 12px;max-width:68ch}
+a{color:inherit;text-underline-offset:3px;overflow-wrap:anywhere}
+button,textarea{font:inherit;color:inherit}
+button{min-height:44px;padding:8px 16px;border:1.5px solid var(--ink);border-radius:6px;background:none;cursor:pointer;font-weight:500}
+button:hover{background:var(--ink);color:var(--bg)}button:disabled{opacity:.4;pointer-events:none}
+.pri{background:var(--ink);color:var(--bg)}.pri:hover{background:none;color:var(--ink)}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}[hidden]{display:none!important}
+header.band{padding-block:20px 22px}header h1{font-size:24px;margin-bottom:12px}
+form{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px}
+textarea{width:100%;min-height:52px;height:52px;padding:12px 14px;border:1.5px solid var(--ink);border-radius:6px;background:var(--bg);resize:vertical;font-size:16px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.chips{margin-top:10px;font-size:14px;color:var(--mute)}
+.chips button{border:1px solid var(--line);padding:4px 12px;font-size:14px;color:var(--ink)}
+#status{margin-top:12px;font-weight:500}#status.bad{color:var(--err)}
+.field{background:var(--field);color:var(--fink);padding-block:clamp(24px,3vw,40px)}.field button{border-color:var(--fink)}.field button:hover{background:var(--fink);color:var(--field)}
+.top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:28px;align-items:end;margin-bottom:14px}
+.top h2{font-size:clamp(32px,4.4vw,52px);line-height:1.05;margin:0 0 10px}.top p{margin:0;font-size:17px}.tag{font-weight:600;font-size:15px;margin-bottom:6px!important}
+.score{text-align:right}.score b{display:block;font:700 clamp(56px,8vw,96px)/.85 "Space Grotesk",sans-serif;letter-spacing:-.04em}.score span{font-weight:600;font-size:15px;display:block;margin-top:10px}
+#map svg{display:block;width:100%;height:auto;overflow:visible}
+.edge{cursor:pointer}.edge path{fill:none;stroke:var(--fink);stroke-width:2;stroke-dasharray:7 6;opacity:.6}.edge rect{fill:var(--node);stroke:var(--fink);stroke-width:1.5}.edge text{fill:var(--fink);font:600 13px Inter,sans-serif}
+.edge.on path{stroke-width:4;opacity:1;animation:go .7s linear infinite}.edge.on rect{fill:var(--fink)}.edge.on text{fill:var(--field)}
+@keyframes go{to{stroke-dashoffset:-13}}
+.player{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:center;margin-top:12px;min-height:92px}.player p{margin:4px 0 0}
+.flow{list-style:none;margin:0;padding:0}.flow li{display:grid;grid-template-columns:56px minmax(0,5fr) minmax(0,4fr);gap:8px 24px;padding-bottom:30px;position:relative}
+.flow li:not(:last-child)::before{content:"";position:absolute;left:27px;top:56px;bottom:0;border-left:2px solid var(--ink)}
+.ic{width:56px;height:56px;border-radius:50%;border:2px solid var(--ink);display:grid;place-items:center;background:var(--bg)}.ic svg{width:27px;height:27px}.flow li.on .ic{background:var(--field);color:var(--fink)}
+.flow p{margin:5px 0 0}.ph{color:var(--mute);font-size:14px}.stop{background:var(--field);color:var(--fink);padding:12px 16px;border-radius:6px;align-self:start;font-size:15px}.stop b{display:block}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:36px clamp(28px,5vw,72px)}.two h3,ul{margin-top:0}h3+ul,.two h3{margin-bottom:8px}h3+ul{margin-top:8px}
+.rule{border-top:1.5px solid var(--ink)}
+.cv{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:28px;margin-bottom:34px}.cv b{font:700 48px/1 "Space Grotesk",sans-serif;display:block;margin-bottom:6px}.cv code{font-size:13px;display:block;margin:6px 0}.cv small{font-size:14px;color:var(--mute);display:block}
+.met{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 clamp(28px,5vw,72px)}.met div{display:grid;grid-template-columns:minmax(0,1fr) 72px;gap:2px 14px;padding:12px 0;border-top:1px solid var(--line);align-items:center}.met span{font-size:15px;color:var(--mute);grid-column:1}
+.met i{height:12px;border:1.5px solid var(--ink);grid-row:1/3;grid-column:2;background:linear-gradient(var(--ink),var(--ink)) no-repeat 0/var(--w) 100%}
+ul{padding-left:20px;margin:0;max-width:72ch}li{margin-bottom:8px}.flow li{margin:0}
+.tl{list-style:none;padding:0}.tl li{display:grid;grid-template-columns:112px minmax(0,1fr);gap:14px}.tl b{font-weight:600}
+.warn{border:1.5px solid var(--ink);padding:14px 18px;margin-bottom:22px;border-radius:6px}.warn ul{max-width:none}
+@media(max-width:700px){.two,.met{grid-template-columns:minmax(0,1fr)}.flow li{grid-template-columns:56px minmax(0,1fr)}.stop{grid-column:2}.player{grid-template-columns:minmax(0,1fr);min-height:190px;align-content:start}.top{gap:14px}}
+@media(max-width:520px){form,.top{grid-template-columns:minmax(0,1fr)}.score{text-align:left}.tl li{grid-template-columns:minmax(0,1fr);gap:0}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style></head><body>
+
+<style>
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:18px;margin-top:22px}
+.cards a{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 18px;align-content:start;background:var(--field);color:var(--fink);padding:22px;border-radius:8px;text-decoration:none}
+.cards a:hover h2{text-decoration:underline}.cards h2{font-size:25px;margin:0}.cards b{font:700 40px/.95 "Space Grotesk",sans-serif;text-align:right}.cards p{grid-column:1/-1;margin:0;font-size:15px}
+#find{width:100%;min-height:52px;padding:12px 14px;border:1.5px solid var(--ink);border-radius:6px;background:var(--bg);color:var(--ink);font:16px Inter,sans-serif}
+header h1 a{text-decoration:none}footer{font-size:14px;color:var(--mute)}
+</style>
+<header class="band"><div class="in"><h1><a href="#">Attack explainer</a></h1>
+<div id="home"><p>Security vulnerabilities and incidents in plain English, with a diagram of how each attack works.</p>
+<input id="find" type="search" aria-label="Search reports" placeholder="Search by name, CVE or product"><div class="cards" id="cards"></div></div>
+<a href="#" id="back" hidden>All reports</a><div id="status" role="status"></div></div></header>
+<main id="out"></main>
+<footer class="band"><div class="in">Reports are written with AI. Check important details against the linked sources.</div></footer>
+<script>
+{
+/* Icons: Lucide, ISC License, copyright Lucide Contributors; portions (Feather) MIT, Cole Bemis */
+const ICONS={"venetian-mask": "<path d=\"M2 12a5 5 0 0 0 5 5 8 8 0 0 1 5 2 8 8 0 0 1 5-2 5 5 0 0 0 5-5V7h-5a8 8 0 0 0-5 2 8 8 0 0 0-5-2H2Z\" /><path d=\"M6 11c1.5 0 3 .5 3 2-2 0-3 0-3-2Z\" /><path d=\"M18 11c-1.5 0-3 .5-3 2 2 0 3 0 3-2Z\" />", "user": "<path d=\"M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2\" /><circle cx=\"12\" cy=\"7\" r=\"4\" />", "users": "<path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\" /><circle cx=\"9\" cy=\"7\" r=\"4\" /><path d=\"M22 21v-2a4 4 0 0 0-3-3.87\" /><path d=\"M16 3.13a4 4 0 0 1 0 7.75\" />", "laptop": "<path d=\"M20 16V7a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v9m16 0H4m16 0 1.28 2.55a1 1 0 0 1-.9 1.45H3.62a1 1 0 0 1-.9-1.45L4 16\" />", "smartphone": "<rect width=\"14\" height=\"20\" x=\"5\" y=\"2\" rx=\"2\" ry=\"2\" /><path d=\"M12 18h.01\" />", "server": "<rect width=\"20\" height=\"8\" x=\"2\" y=\"2\" rx=\"2\" ry=\"2\" /><rect width=\"20\" height=\"8\" x=\"2\" y=\"14\" rx=\"2\" ry=\"2\" /><line x1=\"6\" x2=\"6.01\" y1=\"6\" y2=\"6\" /><line x1=\"6\" x2=\"6.01\" y1=\"18\" y2=\"18\" />", "database": "<ellipse cx=\"12\" cy=\"5\" rx=\"9\" ry=\"3\" /><path d=\"M3 5V19A9 3 0 0 0 21 19V5\" /><path d=\"M3 12A9 3 0 0 0 21 12\" />", "cloud": "<path d=\"M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z\" />", "globe": "<circle cx=\"12\" cy=\"12\" r=\"10\" /><path d=\"M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20\" /><path d=\"M2 12h20\" />", "router": "<rect width=\"20\" height=\"8\" x=\"2\" y=\"14\" rx=\"2\" /><path d=\"M6.01 18H6\" /><path d=\"M10.01 18H10\" /><path d=\"M15 10v4\" /><path d=\"M17.84 7.17a4 4 0 0 0-5.66 0\" /><path d=\"M20.66 4.34a8 8 0 0 0-11.31 0\" />", "brick-wall": "<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\" /><path d=\"M12 9v6\" /><path d=\"M16 15v6\" /><path d=\"M16 3v6\" /><path d=\"M3 15h18\" /><path d=\"M3 9h18\" /><path d=\"M8 15v6\" /><path d=\"M8 3v6\" />", "mail": "<rect width=\"20\" height=\"16\" x=\"2\" y=\"4\" rx=\"2\" /><path d=\"m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7\" />", "file-text": "<path d=\"M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z\" /><path d=\"M14 2v4a2 2 0 0 0 2 2h4\" /><path d=\"M10 9H8\" /><path d=\"M16 13H8\" /><path d=\"M16 17H8\" />", "file-code": "<path d=\"M10 12.5 8 15l2 2.5\" /><path d=\"m14 12.5 2 2.5-2 2.5\" /><path d=\"M14 2v4a2 2 0 0 0 2 2h4\" /><path d=\"M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z\" />", "bug": "<path d=\"m8 2 1.88 1.88\" /><path d=\"M14.12 3.88 16 2\" /><path d=\"M9 7.13v-1a3.003 3.003 0 1 1 6 0v1\" /><path d=\"M12 20c-3.3 0-6-2.7-6-6v-3a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v3c0 3.3-2.7 6-6 6\" /><path d=\"M12 20v-9\" /><path d=\"M6.53 9C4.6 8.8 3 7.1 3 5\" /><path d=\"M6 13H2\" /><path d=\"M3 21c0-2.1 1.7-3.9 3.8-4\" /><path d=\"M20.97 5c0 2.1-1.6 3.8-3.5 4\" /><path d=\"M22 13h-4\" /><path d=\"M17.2 17c2.1.1 3.8 1.9 3.8 4\" />", "key-round": "<path d=\"M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z\" /><circle cx=\"16.5\" cy=\"7.5\" r=\".5\" fill=\"currentColor\" />", "lock": "<rect width=\"18\" height=\"11\" x=\"3\" y=\"11\" rx=\"2\" ry=\"2\" /><path d=\"M7 11V7a5 5 0 0 1 10 0v4\" />", "lock-open": "<rect width=\"18\" height=\"11\" x=\"3\" y=\"11\" rx=\"2\" ry=\"2\" /><path d=\"M7 11V7a5 5 0 0 1 9.9-1\" />", "shield-alert": "<path d=\"M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z\" /><path d=\"M12 8v4\" /><path d=\"M12 16h.01\" />", "shield-check": "<path d=\"M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z\" /><path d=\"m9 12 2 2 4-4\" />", "terminal": "<polyline points=\"4 17 10 11 4 5\" /><line x1=\"12\" x2=\"20\" y1=\"19\" y2=\"19\" />", "package": "<path d=\"M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z\" /><path d=\"M12 22V12\" /><path d=\"m3.3 7 7.703 4.734a2 2 0 0 0 1.994 0L20.7 7\" /><path d=\"m7.5 4.27 9 5.15\" />", "usb": "<circle cx=\"10\" cy=\"7\" r=\"1\" /><circle cx=\"4\" cy=\"20\" r=\"1\" /><path d=\"M4.7 19.3 19 5\" /><path d=\"m21 3-3 1 2 2Z\" /><path d=\"M9.26 7.68 5 12l2 5\" /><path d=\"m10 14 5 2 3.5-3.5\" /><path d=\"m18 12 1-1 1 1-1 1Z\" />", "wifi": "<path d=\"M12 20h.01\" /><path d=\"M2 8.82a15 15 0 0 1 20 0\" /><path d=\"M5 12.859a10 10 0 0 1 14 0\" /><path d=\"M8.5 16.429a5 5 0 0 1 7 0\" />", "credit-card": "<rect width=\"20\" height=\"14\" x=\"2\" y=\"5\" rx=\"2\" /><line x1=\"2\" x2=\"22\" y1=\"10\" y2=\"10\" />", "factory": "<path d=\"M2 20a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8l-7 5V8l-7 5V4a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z\" /><path d=\"M17 18h1\" /><path d=\"M12 18h1\" /><path d=\"M7 18h1\" />", "building-2": "<path d=\"M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z\" /><path d=\"M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2\" /><path d=\"M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2\" /><path d=\"M10 6h4\" /><path d=\"M10 10h4\" /><path d=\"M10 14h4\" /><path d=\"M10 18h4\" />", "cpu": "<rect width=\"16\" height=\"16\" x=\"4\" y=\"4\" rx=\"2\" /><rect width=\"6\" height=\"6\" x=\"9\" y=\"9\" rx=\"1\" /><path d=\"M15 2v2\" /><path d=\"M15 20v2\" /><path d=\"M2 15h2\" /><path d=\"M2 9h2\" /><path d=\"M20 15h2\" /><path d=\"M20 9h2\" /><path d=\"M9 2v2\" /><path d=\"M9 20v2\" />", "git-branch": "<line x1=\"6\" x2=\"6\" y1=\"3\" y2=\"15\" /><circle cx=\"18\" cy=\"6\" r=\"3\" /><circle cx=\"6\" cy=\"18\" r=\"3\" /><path d=\"M18 9a9 9 0 0 1-9 9\" />", "container": "<path d=\"M22 7.7c0-.6-.4-1.2-.8-1.5l-6.3-3.9a1.72 1.72 0 0 0-1.7 0l-10.3 6c-.5.2-.9.8-.9 1.4v6.6c0 .5.4 1.2.8 1.5l6.3 3.9a1.72 1.72 0 0 0 1.7 0l10.3-6c.5-.3.9-1 .9-1.5Z\" /><path d=\"M10 21.9V14L2.1 9.1\" /><path d=\"m10 14 11.9-6.9\" /><path d=\"M14 19.8v-8.1\" /><path d=\"M18 17.5V9.4\" />", "fingerprint": "<path d=\"M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4\" /><path d=\"M14 13.12c0 2.38 0 6.38-1 8.88\" /><path d=\"M17.29 21.02c.12-.6.43-2.3.5-3.02\" /><path d=\"M2 12a10 10 0 0 1 18-6\" /><path d=\"M2 16h.01\" /><path d=\"M21.8 16c.2-2 .131-5.354 0-6\" /><path d=\"M5 19.5C5.5 18 6 15 6 12a6 6 0 0 1 .34-2\" /><path d=\"M8.65 22c.21-.66.45-1.32.57-2\" /><path d=\"M9 6.8a6 6 0 0 1 9 5.2v2\" />", "eye": "<path d=\"M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0\" /><circle cx=\"12\" cy=\"12\" r=\"3\" />", "download": "<path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\" /><polyline points=\"7 10 12 15 17 10\" /><line x1=\"12\" x2=\"12\" y1=\"15\" y2=\"3\" />", "upload": "<path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\" /><polyline points=\"17 8 12 3 7 8\" /><line x1=\"12\" x2=\"12\" y1=\"3\" y2=\"15\" />", "zap": "<path d=\"M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z\" />", "trending-up": "<polyline points=\"22 7 13.5 15.5 8.5 10.5 2 17\" /><polyline points=\"16 7 22 7 22 13\" />", "search": "<circle cx=\"11\" cy=\"11\" r=\"8\" /><path d=\"m21 21-4.3-4.3\" />", "trash-2": "<path d=\"M3 6h18\" /><path d=\"M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6\" /><path d=\"M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2\" /><line x1=\"10\" x2=\"10\" y1=\"11\" y2=\"17\" /><line x1=\"14\" x2=\"14\" y1=\"11\" y2=\"17\" />", "banknote": "<rect width=\"20\" height=\"12\" x=\"2\" y=\"6\" rx=\"2\" /><circle cx=\"12\" cy=\"12\" r=\"2\" /><path d=\"M6 12h.01M18 12h.01\" />", "webhook": "<path d=\"M18 16.98h-5.99c-1.1 0-1.95.94-2.48 1.9A4 4 0 0 1 2 17c.01-.7.2-1.4.57-2\" /><path d=\"m6 17 3.13-5.78c.53-.97.1-2.18-.5-3.1a4 4 0 1 1 6.89-4.06\" /><path d=\"m12 6 3.13 5.73C15.66 12.7 16.9 13 18 13a4 4 0 0 1 0 8\" />", "printer": "<path d=\"M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2\" /><path d=\"M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6\" /><rect x=\"6\" y=\"14\" width=\"12\" height=\"8\" rx=\"1\" />", "cctv": "<path d=\"M16.75 12h3.632a1 1 0 0 1 .894 1.447l-2.034 4.069a1 1 0 0 1-1.708.134l-2.124-2.97\" /><path d=\"M17.106 9.053a1 1 0 0 1 .447 1.341l-3.106 6.211a1 1 0 0 1-1.342.447L3.61 12.3a2.92 2.92 0 0 1-1.3-3.91L3.69 5.6a2.92 2.92 0 0 1 3.92-1.3z\" /><path d=\"M2 19h3.76a2 2 0 0 0 1.8-1.1L9 15\" /><path d=\"M2 21v-4\" /><path d=\"M7 9h.01\" />", "app-window": "<rect x=\"2\" y=\"4\" width=\"20\" height=\"16\" rx=\"2\" /><path d=\"M10 4v4\" /><path d=\"M2 8h20\" /><path d=\"M6 4v4\" />", "folder-open": "<path d=\"m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2\" />", "message-square-warning": "<path d=\"M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z\" /><path d=\"M12 7v2\" /><path d=\"M12 13h.01\" />", "network": "<rect x=\"16\" y=\"16\" width=\"6\" height=\"6\" rx=\"1\" /><rect x=\"2\" y=\"16\" width=\"6\" height=\"6\" rx=\"1\" /><rect x=\"9\" y=\"2\" width=\"6\" height=\"6\" rx=\"1\" /><path d=\"M5 16v-3a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v3\" /><path d=\"M12 12V8\" />", "link": "<path d=\"M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71\" /><path d=\"M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71\" />", "radio-tower": "<path d=\"M4.9 16.1C1 12.2 1 5.8 4.9 1.9\" /><path d=\"M7.8 4.7a6.14 6.14 0 0 0-.8 7.5\" /><circle cx=\"12\" cy=\"9\" r=\"2\" /><path d=\"M16.2 4.8c2 2 2.26 5.11.8 7.47\" /><path d=\"M19.1 1.9a9.96 9.96 0 0 1 0 14.1\" /><path d=\"M9.5 18h5\" /><path d=\"m8 22 4-11 4 11\" />", "syringe": "<path d=\"m18 2 4 4\" /><path d=\"m17 7 3-3\" /><path d=\"M19 9 8.7 19.3c-1 1-2.5 1-3.4 0l-.6-.6c-1-1-1-2.5 0-3.4L15 5\" /><path d=\"m9 11 4 4\" /><path d=\"m5 19-3 3\" /><path d=\"m14 4 6 6\" />", "repeat": "<path d=\"m17 2 4 4-4 4\" /><path d=\"M3 11v-1a4 4 0 0 1 4-4h14\" /><path d=\"m7 22-4-4 4-4\" /><path d=\"M21 13v1a4 4 0 0 1-4 4H3\" />"};
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const arr=x=>Array.isArray(x)?x:[],str=x=>x==null||typeof x==='object'?'':String(x);
+const has=n=>Object.hasOwn(ICONS,n)?n:'server';
+const icon=n=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[has(n)]}</svg>`;
+const link=(u,t)=>/^https?:\/\//.test(u)?`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t||u)}</a>`:esc(t||u);
+
+/* ---------- CVSS base score maths (FIRST specifications v2, v3.0, v3.1) ---------- */
+const parts=v=>Object.fromEntries(str(v).replace(/[()]/g,'').split('/').map(p=>p.split(':')));
+function calc(vec){
+  const m=parts(vec),v4=/^CVSS:4/.test(vec);if(v4)return null;
+  if(/^CVSS:3/.test(vec)){
+    const C=m.S==='C',w={AV:{N:.85,A:.62,L:.55,P:.2},AC:{L:.77,H:.44},PR:{N:.85,L:C?.68:.62,H:C?.5:.27},UI:{N:.85,R:.62},S:{U:1,C:1},C:{H:.56,L:.22,N:0},I:{H:.56,L:.22,N:0},A:{H:.56,L:.22,N:0}};
+    const g=k=>w[k][m[k]];if(Object.keys(w).some(k=>g(k)===undefined))return null;
+    const iss=1-(1-g('C'))*(1-g('I'))*(1-g('A')),imp=C?7.52*(iss-.029)-3.25*(iss-.02)**15:6.42*iss,ex=8.22*g('AV')*g('AC')*g('PR')*g('UI');
+    if(imp<=0)return 0;
+    const n=Math.round(Math.min(C?1.08*(imp+ex):imp+ex,10)*1e5);return n%1e4===0?n/1e5:(Math.floor(n/1e4)+1)/10;
+  }
+  const w={AV:{L:.395,A:.646,N:1},AC:{H:.35,M:.61,L:.71},Au:{M:.45,S:.56,N:.704},C:{N:0,P:.275,C:.66},I:{N:0,P:.275,C:.66},A:{N:0,P:.275,C:.66}};
+  const g=k=>w[k][m[k]];if(Object.keys(w).some(k=>g(k)===undefined))return null;
+  const imp=10.41*(1-(1-g('C'))*(1-g('I'))*(1-g('A'))),ex=20*g('AV')*g('AC')*g('Au');
+  return Math.round((.6*imp+.4*ex-1.5)*(imp?1.176:0)*10)/10;
+}
+const sev=(s,ver)=>/^2/.test(ver)?(s>=7?'High':s>=4?'Medium':'Low'):s>=9?'Critical':s>=7?'High':s>=4?'Medium':s>0?'Low':'None';
+const IMPACT=(a)=>({H:['High',100,a[0]],L:['Low',45,a[1]],N:['None',0,a[2]]});
+const METRICS={AV:['Where the attacker must be',{N:['Network',100,'Can attack over the internet'],A:['Adjacent',70,'Must be on the same local network'],L:['Local',40,'Needs local access or a user to run something'],P:['Physical',12,'Must touch the device']}],
+AC:['How hard it is',{L:['Low',100,'Works reliably, no special conditions'],H:['High',35,'Depends on conditions the attacker does not control']}],
+AT:['Special conditions',{N:['None',100,'No particular setup needed on the target'],P:['Present',35,'Target must be in a particular state']}],
+PR:['Account needed',{N:['None',100,'No login required'],L:['Low',60,'An ordinary user account is enough'],H:['High',25,'Needs administrator-level access']}],
+UI:['Victim has to act',{N:['No',100,'Nobody needs to click anything'],R:['Yes',45,'Someone must open, click or visit something'],P:['Passively',65,'Someone must use the system normally'],A:['Actively',35,'Someone must take a specific action']}],
+S:['Reach beyond the flaw',{C:['Changed',100,'Can affect systems beyond the vulnerable part'],U:['Unchanged',35,'Damage stays within the vulnerable part']}],
+C:['Data exposure',IMPACT(['Attacker can read everything in reach','Some data can be read','No data is exposed'])],
+I:['Data tampering',IMPACT(['Attacker can change anything in reach','Limited changes possible','Nothing can be altered'])],
+A:['Disruption',IMPACT(['Can take the system fully down','Partial slowdown or interruption','No effect on uptime'])]};
+METRICS.VC=METRICS.C;METRICS.VI=METRICS.I;METRICS.VA=METRICS.A;
+
+/* ---------- Attack map ---------- */
+const wrap=(s,n)=>{const o=[''];for(const w of str(s).split(/\s+/)){const l=o[o.length-1];if(l&&(l+' '+w).length>n)o.push(w);else o[o.length-1]=(l+' '+w).trim()}return o.slice(0,2).map((x,i)=>x.length>n+3||(i&&o.length>2)?x.slice(0,n)+'…':x)};
+function drawMap(r,W){
+  const tall=W<620,zs=r.zones,groups=zs.map(z=>r.nodes.filter(n=>n.zone===z.id)),max=Math.max(...groups.map(g=>g.length)),R=tall?28:36,P={},box=[];
+  const V=tall?W:Math.max(W,zs.length*205),cw=V/zs.length,rh=tall?168:178,H=tall?zs.length*rh+(zs.length-1)*10:max*rh+44;let g='';
+  zs.forEach((z,i)=>{
+    if(tall){const y=i*(rh+10);g+=`<rect x="0" y="${y}" width="${V}" height="${rh}" rx="8" fill="var(--zone)"/><text x="12" y="${y+22}" font-size="14" font-weight="600" fill="var(--fink)">${esc(z.label.slice(0,40))}</text>`;
+      groups[i].forEach((n,j)=>P[n.id]={x:V*(j+.5)/groups[i].length,y:y+78})}
+    else{g+=`<rect x="${i*cw+5}" y="0" width="${cw-10}" height="${H}" rx="8" fill="var(--zone)"/><text x="${i*cw+19}" y="26" font-size="14" font-weight="600" fill="var(--fink)">${esc(z.label.slice(0,Math.floor((cw-30)/7.6)))}</text>`;
+      groups[i].forEach((n,j)=>P[n.id]={x:(i+.5)*cw,y:44+(H-44)*(j+.5)/groups[i].length-18})}
+  });
+  zs.forEach((z,i)=>box.push({x:tall?8:i*cw+12,y:tall?i*(rh+10)+4:8,w:z.label.length*7.8+10,h:24,id:'#'}));
+  let nodes='';
+  for(const n of r.nodes){const p=P[n.id],per=groups[zs.findIndex(z=>z.id===n.zone)].length,l=wrap(n.label,tall?Math.max(9,Math.floor(V/per/8)):20),bad=n.role==='attacker'||n.role==='compromised';
+    const lw=Math.max(...l.map(s=>s.length))*7.4+8;box.push({x:p.x-lw/2,y:p.y+R+4,w:lw,h:l.length*17+4,id:n.id},{x:p.x-R-4,y:p.y-R-4,w:2*R+8,h:2*R+8,id:n.id,c:1});
+    nodes+=`<g><circle cx="${p.x}" cy="${p.y}" r="${R}" fill="${bad?'var(--fink)':'var(--node)'}" stroke="var(--fink)" stroke-width="2.5"/><svg x="${p.x-R*.55}" y="${p.y-R*.55}" width="${R*1.1}" height="${R*1.1}" viewBox="0 0 24 24" fill="none" stroke="${bad?'var(--field)':'var(--fink)'}" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${ICONS[has(n.icon)]}</svg>${l.map((s,i)=>`<text x="${p.x}" y="${p.y+R+18+i*17}" text-anchor="middle" font-size="14" font-weight="600" fill="var(--fink)">${esc(s)}</text>`).join('')}</g>`}
+  const pills=[],hit=(a,b)=>Math.max(0,Math.min(a.x+a.w,b.x+b.w)-Math.max(a.x,b.x))*Math.max(0,Math.min(a.y+a.h,b.y+b.h)-Math.max(a.y,b.y));
+  let edges='';
+  r.steps.forEach((s,i)=>{
+    const a=P[s.from],b=P[s.to],t=tall?String(i+1):`${i+1}  ${str(s.arrow).slice(0,24)}`,pw=tall?28:t.length*7.1+18,ph=26;let best;
+    const self=s.from===s.to,dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||1;
+    for(const bow of self?[1,-1]:[0,50,-50,100,-100,150,-150,210,-210,280,-280]){
+      const c=self?null:{x:(a.x+b.x)/2-dy/d*bow,y:(a.y+b.y)/2+dx/d*bow};
+      const at=u=>self?{x:a.x+bow*(R+34*Math.sin(Math.PI*u)),y:a.y-18+36*u}:{x:(1-u)**2*a.x+2*u*(1-u)*c.x+u*u*b.x,y:(1-u)**2*a.y+2*u*(1-u)*c.y+u*u*b.y};
+      for(const u of self?[.5]:[.5,.4,.6,.3,.7]){
+        const m=at(u);if(self)m.x+=bow*pw/2;const pill={x:m.x-pw/2,y:m.y-ph/2,w:pw,h:ph};
+        let cost=Math.abs(bow)*2+Math.abs(u-.5)*100;
+        for(const q of box)cost+=hit(pill,q)*3;for(const q of pills)cost+=hit(pill,q)*6;
+        cost+=(Math.max(0,4-pill.x)+Math.max(0,pill.x+pw-V+4)+Math.max(0,2-pill.y)+Math.max(0,pill.y+ph-H+2))*200;
+        for(let k=1;k<20;k++){const p=at(k/20);if(p.x<4||p.x>V-4||p.y<4||p.y>H-4)cost+=600;for(const q of box)if(!(q.c&&(q.id===s.from||q.id===s.to))&&p.x>q.x&&p.x<q.x+q.w&&p.y>q.y&&p.y<q.y+q.h)cost+=250;for(const q of pills)if(p.x>q.x&&p.x<q.x+q.w&&p.y>q.y&&p.y<q.y+q.h)cost+=350}
+        if(!best||cost<best.cost)best={cost,bow,c,pill,m}
+      }}
+    pills.push(best.pill);let path;
+    if(self){const k=best.bow;path=`M${a.x+k*R*.86} ${a.y-18} C${a.x+k*(R+46)} ${a.y-34} ${a.x+k*(R+46)} ${a.y+34} ${a.x+k*(R*.86+6)} ${a.y+19}`}
+    else{const c=best.c,e=(p,gap)=>{const l=Math.hypot(c.x-p.x,c.y-p.y)||1;return`${p.x+(c.x-p.x)/l*gap} ${p.y+(c.y-p.y)/l*gap}`};path=`M${e(a,R+3)} Q${c.x} ${c.y} ${e(b,R+9)}`}
+    edges+=`<g class="edge" data-i="${i}"><path d="${path}" marker-end="url(#ar)"/><rect x="${best.pill.x}" y="${best.pill.y}" width="${pw}" height="${ph}" rx="13"/><text x="${best.m.x}" y="${best.m.y+4.5}" text-anchor="middle">${esc(t)}</text></g>`;
+  });
+  return`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${V} ${H}" font-family="Inter,Arial,sans-serif" role="img" aria-label="${esc('Attack map: '+r.steps.map((s,i)=>`${i+1}. ${s.title}`).join('; '))}"><defs><marker id="ar" viewBox="0 0 10 10" refX="7" refY="5" markerUnits="userSpaceOnUse" markerWidth="15" markerHeight="15" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:var(--fink);stroke:none"/></marker></defs>${g}${nodes}${edges}</svg>`;
+}
+
+/* ---------- Validate what Claude returns ---------- */
+function clean(d){
+  if(!d||typeof d!=='object')throw 0;
+  const r={found:d.found!==false,estimatedOnly:false,date:str(d.date)};
+  for(const k of['id','title','summary','what','why','analogy','impact','exploited'])r[k]=str(d[k]);
+  for(const k of['affected','fix','detect','unverified','related'])r[k]=arr(d[k]).map(str).filter(Boolean);
+  r.timeline=arr(d.timeline).filter(Boolean).map(t=>({date:str(t.date),event:str(t.event)}));
+  r.nodes=arr(d.nodes).filter(n=>n&&n.id).slice(0,8).map(n=>({id:str(n.id),label:str(n.label),icon:str(n.icon),zone:str(n.zone),role:str(n.role)}));
+  r.zones=arr(d.zones).filter(z=>z&&z.id).slice(0,4).map(z=>({id:str(z.id),label:str(z.label)}));
+  if(!r.zones.length)r.zones=[{id:'z',label:'Environment'}];
+  for(const n of r.nodes)if(!r.zones.some(z=>z.id===n.zone))n.zone=r.zones[r.zones.length-1].id;
+  r.zones=r.zones.filter(z=>r.nodes.some(n=>n.zone===z.id));
+  const ok=i=>r.nodes.some(n=>n.id===i);
+  r.steps=arr(d.steps).filter(s=>s&&ok(str(s.from))&&ok(str(s.to))).slice(0,9).map(s=>Object.fromEntries(['from','to','arrow','title','detail','phase','technique','icon','stop'].map(k=>[k,str(s[k])])));
+  r.cvss=arr(d.cvss).filter(Boolean).map(c=>{const vector=str(c.vector).trim(),n=c.score==null||c.score===''?NaN:Number(c.score),own=calc(vector),ver=/^CVSS:([\d.]+)/.exec(vector)?.[1]||str(c.version);
+    return{version:ver,source:str(c.source),vector,estimate:!!c.estimate,own,score:Number.isFinite(n)&&n>=0&&n<=10&&!(c.estimate&&own!=null)?n:own}}).filter(c=>c.score!=null);
+  r.sources=arr(d.sources).filter(s=>s&&/^https?:\/\//.test(str(s.url))).slice(0,14).map(s=>({url:str(s.url),title:str(s.title)}));
+  r.searched=!!d.searched;r.example=!!d.example;
+  if(!r.title||(r.found&&(!r.steps.length||!r.nodes.length)))throw 0;return r;
+}
+
+/* ---------- Render ---------- */
+let R=null,cur=0,timer=0,dl=null;
+const list=(h,a)=>a.length?`<div><h3>${h}</h3><ul>${a.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:'';
+const para=(h,t)=>t?`<div><h3>${h}</h3><p>${esc(t)}</p></div>`:'';
+const tech=t=>{const m=/T\d{4}(?:\.\d{3})?/.exec(t);return m?link('https://attack.mitre.org/techniques/'+m[0].replace('.','/')+'/','ATT&CK '+t):esc(t)};
+function show(r){
+  stop();R=r;cur=0;
+  if(!r.found){$('out').innerHTML=`<section class="band field"><div class="in"><h2>${esc(r.title)}</h2><p>${esc(r.summary)}</p><p>Paste the text of the advisory or article into the box and it will work from that.</p></div></section>`;return}
+  const main=r.cvss.find(c=>/^3/.test(c.version)&&!c.estimate)||r.cvss.find(c=>/^4/.test(c.version)&&!c.estimate)||r.cvss[0];
+  const mv=main&&parts(main.vector);
+  $('out').innerHTML=`<section class="band field"><div class="in"><div class="top"><div><p class="tag">${esc([r.id,r.date].filter(Boolean).join(', '))}${r.example?' (worked example)':''}</p><h2>${esc(r.title)}</h2><p>${esc(r.summary)}</p></div>
+  ${main?`<div class="score"><b>${main.score.toFixed(1)}</b><span>${sev(main.score,main.version)}, CVSS ${esc(main.version)}${main.estimate?' (estimate)':''}</span></div>`:''}</div>
+  <div id="map"></div>
+  <p style="margin:10px 0 0;font-size:14px;max-width:none">Filled icons are run or taken over by the attacker. Select any arrow to read that step.</p>
+  <div class="player"><div aria-live="polite" id="cap"></div><div class="row"><button id="prev">Back</button><button id="play">Play attack</button><button id="next">Next</button></div></div>
+  </div></section>
+  <section class="band"><div class="in">${!r.searched||r.unverified.length?`<div class="warn">${r.searched?'<b>Could not be confirmed</b>':'<b>Written without web search.</b> Check scores and versions against the official record.'}${r.unverified.length?`<ul>${r.unverified.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}</div>`:''}
+  <h2>What happened, in plain English</h2><div class="two">${para('The problem',r.what)}${para('Why it works',r.why)}${para('Think of it like this',r.analogy)}${para('What an attacker gains',r.impact)}${para('Used in real attacks?',r.exploited)}${list('Who is affected',r.affected)}</div></div></section>
+  <section class="band" style="padding-top:0"><div class="in"><h2>Attack flow, and where to break it</h2><ol class="flow">${r.steps.map((s,i)=>`<li data-s="${i}"><div class="ic">${icon(s.icon)}</div><div><div class="ph">${i+1}. ${esc(s.phase)}${s.technique?' · '+tech(s.technique):''}</div><h3>${esc(s.title)}</h3><p>${esc(s.detail)}</p></div>${s.stop?`<div class="stop"><b>Stop it here</b>${esc(s.stop)}</div>`:''}</li>`).join('')}</ol></div></section>
+  <section class="band field"><div class="in"><h2>${main?'How severe it is':'No CVSS score'}</h2>${main?`<div class="cv">${r.cvss.map(c=>`<div><b>${c.score.toFixed(1)}</b><strong>${sev(c.score,c.version)}, CVSS ${esc(c.version)}</strong><code>${esc(c.vector||'No vector published')}</code><small style="color:inherit">${c.estimate?'Estimated by Claude from the description. Not an official score.':'Scored by '+esc(c.source||'unknown source')+'.'} ${c.own==null?(c.vector?'Not recalculated here.':''):c.estimate?'Calculated from the vector.':Math.abs(c.own-c.score)<.05?'Recalculated from the vector: matches.':`The vector works out to ${c.own.toFixed(1)}, so check this score.`}</small></div>`).join('')}</div>`:`<p>CVSS rates individual vulnerabilities, not incidents, and no published score was found for this one.</p>${r.related.length?`<ul>${r.related.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}`}
+  ${main&&!/^2/.test(main.version)?`<h3 style="margin-bottom:12px">What the ${main.score.toFixed(1)} is made of</h3><div class="met">${Object.entries(METRICS).filter(([k])=>METRICS[k][1][mv[k]]).map(([k,[n,o]])=>{const x=o[mv[k]];return`<div><b>${n}: ${x[0]}</b><i style="--w:${x[1]}%"></i><span style="color:inherit">${x[2]}</span></div>`}).join('')}</div>`:''}
+  ${main&&r.related.length?`<div style="margin-top:28px">${list('Related vulnerabilities',r.related)}</div>`:''}</div></section>
+  <section class="band"><div class="in"><h2>What to do about it</h2><div class="two">${list('Fix it',r.fix)}${list('Look for signs of it',r.detect)}${r.timeline.length?`<div><h3>Timeline</h3><ul class="tl">${r.timeline.map(t=>`<li><b>${esc(t.date)}</b><span>${esc(t.event)}</span></li>`).join('')}</ul></div>`:''}${r.sources.length?`<div><h3>Sources</h3><ul>${r.sources.map(s=>`<li>${link(s.url,s.title)}</li>`).join('')}</ul></div>`:''}</div>
+  <div class="row" id="saves" style="margin-top:32px" ${dl?'':'hidden'}><button id="s1">Save diagram</button><button id="s2">Save report</button><span id="smsg" role="status"></span></div></div></section>`;
+  $('prev').onclick=()=>{stop();step(cur-1)};$('next').onclick=()=>{stop();step(cur+1)};$('play').onclick=play;$('s1').onclick=()=>save('svg');$('s2').onclick=()=>save('md');if($('s3'))$('s3').onclick=()=>save('json');
+  lastW=0;size();
+}
+let lastW=0;
+function size(){const m=$('map');if(!m||!R)return;const w=Math.round(m.clientWidth);if(w===lastW||!w)return;lastW=w;m.innerHTML=drawMap(R,w);m.querySelectorAll('.edge').forEach(e=>e.onclick=()=>{stop();step(+e.dataset.i)});step(cur)}
+function step(i){const n=R.steps.length;cur=Math.max(0,Math.min(n-1,i));const s=R.steps[cur];
+  $('cap').innerHTML=`<h3>${cur+1} of ${n}: ${esc(s.title)}</h3><p>${esc(s.detail)}</p>`;$('prev').disabled=!cur;$('next').disabled=cur===n-1;
+  document.querySelectorAll('.edge').forEach(e=>e.classList.toggle('on',+e.dataset.i===cur));document.querySelectorAll('[data-s]').forEach(e=>e.classList.toggle('on',+e.dataset.s===cur));
+  const on=document.querySelector('.edge.on');if(on)on.parentNode.append(on)}
+function stop(){clearInterval(timer);timer=0;if($('play'))$('play').textContent='Play attack'}
+function play(){if(timer)return stop();step(cur===R.steps.length-1?0:cur);$('play').textContent='Pause';timer=setInterval(()=>{if(cur===R.steps.length-1)return stop();step(cur+1)},3800)}
+async function save(kind){
+  const name=((R.id||R.title).replace(/[^\w-]+/g,'-').replace(/^-+|-+$/g,'').slice(0,60)||'report').toLowerCase();let data;
+  if(kind==='json')data=JSON.stringify({...R,example:false},null,1);else
+  if(kind==='svg'){const css='.edge path{fill:none;stroke:#0a0a0a;stroke-width:2}.edge rect{fill:#fff;stroke:#0a0a0a;stroke-width:1.5}.edge text{fill:#0a0a0a;font-weight:600;font-size:13px}';
+    data=drawMap(R,1200).replace('<defs>',`<style>${css}</style><rect width="100%" height="100%" fill="#b8f5d0"/><defs>`).replace(/var\(--(\w+)\)/g,(_,k)=>({fink:'#0a0a0a',field:'#b8f5d0',node:'#ffffff',zone:'#a0e6bd'})[k])}
+  else{const b=a=>a.map(x=>'- '+x).join('\n');
+    data=[`# ${R.title}`,[R.id,R.date].filter(Boolean).join(', '),R.summary,'## CVSS',R.cvss.length?b(R.cvss.map(c=>`${c.score.toFixed(1)} (CVSS ${c.version}, ${c.estimate?'estimate by Claude':c.source}) ${c.vector}`)):'No published score.','## The problem',R.what,'## Why it works',R.why,'## Impact',R.impact,R.exploited,'## Affected',b(R.affected),'## Attack flow',R.steps.map((s,i)=>`${i+1}. **${s.title}** (${[s.phase,s.technique].filter(Boolean).join(', ')}): ${s.detail}${s.stop?`\n   - Stop it here: ${s.stop}`:''}`).join('\n'),'## Fix',b(R.fix),'## Detect',b(R.detect),...(R.related.length?['## Related',b(R.related)]:[]),...(R.unverified.length?['## Not confirmed',b(R.unverified)]:[]),...(R.searched?[]:['Written without web search. Check against official records.']),'## Timeline',b(R.timeline.map(t=>`${t.date}: ${t.event}`)),'## Sources',b(R.sources.map(s=>`${s.title||s.url}: ${s.url}`))].filter(Boolean).join('\n\n')}
+  try{await dl.save({filename:`${name}.${kind}`,data});$('smsg').textContent='Saved.'}catch(e){$('smsg').textContent=e?.code==='declined'?'':'That could not be saved here.'}
+}
+
+
+
+/* ---------- Public site: shows saved reports, makes no AI calls ---------- */
+dl={save:async({filename,data})=>{const u=URL.createObjectURL(new Blob([data])),a=document.createElement('a');a.href=u;a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(u),2000)}};
+let all=[],turn=0;const say=t=>$('status').textContent=t,get=async u=>{const r=await fetch(u);if(!r.ok)throw 0;return r.json()};
+function cards(){const q=$('find').value.trim().toLowerCase(),a=all.filter(r=>[r.id,r.title,r.summary,...arr(r.affected)].join(' ').toLowerCase().includes(q));
+  $('cards').innerHTML=a.map(r=>`<a href="#${esc(r.slug)}"><h2>${esc(r.title)}</h2>${r.score==null?'':`<b>${esc(Number(r.score).toFixed(1))}</b>`}<p><strong>${esc([r.id,r.date].filter(Boolean).join(', '))}</strong></p><p>${esc(r.summary)}</p></a>`).join('');say(a.length||!$('back').hidden?'':all.length?'No reports match that search.':'No reports yet.')}
+async function route(){const slug=location.hash.slice(1),t=++turn;stop();R=null;$('out').innerHTML='';say('');$('home').hidden=!!slug;$('back').hidden=!slug;document.title='Attack explainer';scrollTo(0,0);
+  if(!slug)return cards();
+  try{const e=all.find(r=>r.slug===slug);if(!e)throw 0;const r=clean(await get('reports/'+encodeURIComponent(e.file)));if(t!==turn)return;show(r);document.title=r.title+' | Attack explainer'}catch{if(t===turn)say('That report could not be found.')}}
+$('find').oninput=cards;addEventListener('hashchange',route);
+const ro=new ResizeObserver(size);ro.observe($('out'));
+get('reports/index.json').then(a=>{all=arr(a);route()}).catch(()=>say('The report list could not be loaded.'));
+}
+</script></body></html>

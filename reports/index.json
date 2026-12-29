@@ -1,0 +1,17 @@
+[
+ {
+  "slug": "cve-2021-44228",
+  "file": "cve-2021-44228.json",
+  "id": "CVE-2021-44228",
+  "title": "Log4Shell",
+  "date": "December 2021",
+  "summary": "A flaw in Log4j, a logging library built into huge numbers of Java applications, let anyone take over a server by getting it to log one line of text.",
+  "affected": [
+   "Apache Log4j 2 (log4j-core) 2.0-beta9 up to, but not including, 2.15.0",
+   "Security releases 2.3.1, 2.12.2 and 2.12.3 are not affected",
+   "Any product that bundles an affected log4j-core",
+   "Not affected: log4net, log4cxx and other Apache logging projects"
+  ],
+  "score": 10
+ }
+]
